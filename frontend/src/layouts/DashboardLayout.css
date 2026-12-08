@@ -1,0 +1,115 @@
+
+/* =========================================================
+   STUDIO BELLE — DASHBOARD LAYOUT
+   Identidade: Vanilla & Mocha
+   Direção: Premium SaaS · Clean · Refinada
+
+   Estrutura:
+   - Sidebar lateral
+   - Header superior
+   - Área principal de conteúdo
+========================================================= */
+
+.dashboard-layout {
+  display: flex;
+
+  width: 100%;
+  min-height: 100vh;
+
+  background: var(--color-background);
+
+  color: var(--color-text);
+
+  font-family: 'Inter', sans-serif;
+}
+
+/* =========================================================
+   ÁREA PRINCIPAL
+========================================================= */
+
+.dashboard-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 100vh;
+
+  background:
+    linear-gradient(
+      180deg,
+      #FFFDF8 0%,
+      #F8F4EC 100%
+    );
+}
+
+/* =========================================================
+   CONTEÚDO DAS PÁGINAS
+========================================================= */
+
+.dashboard-content {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 34px 42px 48px;
+
+  background: transparent;
+
+  animation: dashboard-content-enter 350ms ease both;
+}
+
+/* Entrada discreta */
+
+@keyframes dashboard-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 1100px) {
+  .dashboard-content {
+    padding: 30px 32px 42px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard-layout {
+    min-height: 100vh;
+  }
+
+  .dashboard-main {
+    min-height: 100vh;
+  }
+
+  .dashboard-content {
+    padding: 26px 24px 36px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-content {
+    padding: 22px 17px 30px;
+  }
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-content {
+    animation: none;
+  }
+}

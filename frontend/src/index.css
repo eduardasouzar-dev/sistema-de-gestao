@@ -1,0 +1,189 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ========================================
+     STUDIO BELLE — VANILLA & MOCHA
+  ======================================== */
+
+  /* Superfícies */
+  --color-background: #F8F4EC;
+  --color-surface: #FFFDF8;
+  --color-surface-soft: #EDE3D5;
+  --color-surface-raised: #FFFFFF;
+
+  /* Tons de apoio */
+  --color-sand: #D3C0A9;
+  --color-mocha: #A58B72;
+  --color-mocha-deep: #8E735B;
+  --color-mocha-light: #C5AD94;
+  --color-mocha-soft: #F1E8DC;
+
+  /* Textos */
+  --color-text: #665448;
+  --color-text-soft: #89796B;
+  --color-text-muted: #A39485;
+
+  /* Estrutura */
+  --color-border: #E8DED1;
+  --color-border-strong: #D3C0A9;
+
+  /* Estados */
+  --color-success: #587760;
+  --color-success-bg: #E8EFE8;
+  --color-warning: #98713D;
+  --color-warning-bg: #F5ECDD;
+  --color-danger: #A45E53;
+  --color-danger-bg: #F5E8E4;
+
+  /* Tipografia */
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'DM Sans', sans-serif;
+
+  /* Sombras */
+  --shadow-soft:
+    0 2px 8px rgba(102, 84, 72, 0.035),
+    0 8px 24px rgba(102, 84, 72, 0.045);
+
+  --shadow-raised:
+    0 3px 10px rgba(102, 84, 72, 0.045),
+    0 12px 28px rgba(102, 84, 72, 0.065);
+
+  --shadow-floating:
+    0 8px 24px rgba(102, 84, 72, 0.08),
+    0 24px 60px rgba(102, 84, 72, 0.12);
+
+  /* Interação */
+  --focus-ring: 0 0 0 3px rgba(165, 139, 114, 0.22);
+
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-background);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   RESET E CONFIGURAÇÕES GERAIS
+======================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-background);
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+/* ========================================
+   ELEMENTOS DE FORMULÁRIO
+======================================== */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+input,
+select,
+textarea {
+  color: var(--color-text);
+}
+
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* ========================================
+   LINKS E SELEÇÃO
+======================================== */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  color: var(--color-text);
+  background: var(--color-mocha-light);
+}
+
+/* ========================================
+   ESTRUTURA DA APLICAÇÃO
+======================================== */
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ========================================
+   ROLAGEM
+======================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-sand) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-sand);
+  border-radius: 20px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ========================================
+   ACESSIBILIDADE
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

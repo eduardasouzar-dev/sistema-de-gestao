@@ -1,0 +1,532 @@
+
+/* =========================================================
+   STUDIO BELLE — SERVIÇOS
+   Identidade: Vanilla & Mocha
+   Direção: Editorial Luxury × Premium SaaS
+
+   Tipografia:
+   - Inter em toda a interface
+   - Hierarquia objetiva e confortável
+
+   Acabamentos:
+   - Superfícies iluminadas
+   - Reflexos sutis
+   - Profundidade controlada
+   - Interações delicadas
+========================================================= */
+
+.services-page {
+  --vanilla: #F8F4EC;
+  --porcelain: #FFFDF8;
+  --latte: #EDE3D5;
+  --sand: #D3C0A9;
+
+  --mocha: #A58B72;
+  --mocha-deep: #8E735B;
+  --mocha-light: #C5AD94;
+  --mocha-soft: #F1E8DC;
+
+  --coffee: #665448;
+  --coffee-soft: #82766B;
+  --text-muted: #9A8E82;
+
+  --border: rgba(165, 139, 114, 0.20);
+  --border-strong: rgba(165, 139, 114, 0.34);
+
+  --success: #587760;
+  --success-bg: #E8EFE8;
+
+  --shadow-soft:
+    0 2px 8px rgba(91, 70, 50, 0.035),
+    0 10px 26px rgba(91, 70, 50, 0.045);
+
+  --shadow-raised:
+    0 3px 9px rgba(91, 70, 50, 0.04),
+    0 12px 28px rgba(91, 70, 50, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 27px;
+
+  color: var(--coffee);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+
+  box-sizing: border-box;
+}
+
+.services-page *,
+.services-page *::before,
+.services-page *::after {
+  box-sizing: border-box;
+}
+
+.services-page h2,
+.services-page h3,
+.services-page p {
+  margin: 0;
+}
+
+/* =========================================================
+   CABEÇALHO
+========================================================= */
+
+.services-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.services-heading .section-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+
+  color: var(--mocha-deep);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.services-heading h2 {
+  color: var(--coffee);
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(30px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.services-heading h2::after {
+  content: '';
+  display: block;
+
+  width: 28px;
+  height: 2px;
+  margin-top: 11px;
+
+  border-radius: 2px;
+
+  background: linear-gradient(
+    90deg,
+    var(--mocha-deep),
+    var(--mocha-light)
+  );
+}
+
+.services-heading p {
+  max-width: 570px;
+  margin-top: 10px;
+
+  color: var(--coffee-soft);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   LISTA DE SERVIÇOS
+========================================================= */
+
+.services-list-section {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+
+  padding: 27px 28px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(255, 255, 255, 0.95),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      var(--porcelain) 0%,
+      #FFFEFB 55%,
+      var(--vanilla) 100%
+    );
+
+  box-shadow:
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Reflexo de luz no topo */
+
+.services-list-section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+
+  top: 0;
+  right: 8%;
+
+  width: 260px;
+  height: 150px;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 255, 255, 0.48),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   CABEÇALHO DA LISTA
+========================================================= */
+
+.services-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+
+  margin-bottom: 23px;
+}
+
+.services-list-heading h3 {
+  color: var(--coffee);
+  font-family: 'Inter', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.4px;
+}
+
+.services-list-heading > div:first-child > span {
+  display: block;
+  margin-top: 5px;
+
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   PESQUISA
+========================================================= */
+
+.services-search {
+  width: 290px;
+  min-height: 43px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--porcelain),
+      var(--vanilla)
+    );
+
+  color: var(--coffee-soft);
+
+  box-shadow:
+    0 2px 5px rgba(91, 70, 50, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.services-search:focus-within {
+  transform: translateY(-1px);
+
+  border-color: var(--mocha-light);
+
+  background: var(--porcelain);
+
+  box-shadow:
+    0 0 0 3px rgba(165, 139, 114, 0.10),
+    0 5px 12px rgba(91, 70, 50, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.services-search > span {
+  flex-shrink: 0;
+
+  color: var(--mocha-deep);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.services-search input {
+  width: 100%;
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: var(--coffee);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.services-search input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* =========================================================
+   TABELA
+========================================================= */
+
+.services-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+
+  border-radius: 8px;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--sand) transparent;
+}
+
+.services-table {
+  width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  text-align: left;
+  white-space: nowrap;
+}
+
+.services-table thead {
+  background: linear-gradient(
+    100deg,
+    #F3EDE3 0%,
+    var(--vanilla) 55%,
+    #F5EFE6 100%
+  );
+}
+
+.services-table th {
+  height: 46px;
+  padding: 0 16px;
+
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  color: var(--coffee-soft);
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.services-table th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.services-table th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.services-table td {
+  height: 64px;
+  padding: 13px 16px;
+
+  border-bottom: 1px solid rgba(165, 139, 114, 0.13);
+
+  color: var(--coffee-soft);
+  font-size: 12px;
+  font-weight: 400;
+
+  background: rgba(255, 253, 248, 0.48);
+
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.services-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.services-table tbody tr:hover td {
+  background: rgba(237, 227, 213, 0.42);
+  color: var(--coffee);
+}
+
+/* =========================================================
+   NOME DO SERVIÇO
+========================================================= */
+
+.services-table .service-name {
+  color: var(--coffee);
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+/* =========================================================
+   VALOR
+========================================================= */
+
+.services-table .service-price {
+  color: var(--coffee);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.service-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 5px 10px;
+
+  border: 1px solid rgba(88, 119, 96, 0.15);
+  border-radius: 7px;
+
+  background: linear-gradient(
+    145deg,
+    #EDF3ED,
+    var(--success-bg)
+  );
+
+  color: var(--success);
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.service-status::before {
+  content: '';
+
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: currentColor;
+
+  box-shadow:
+    0 0 0 3px rgba(88, 119, 96, 0.09);
+}
+
+/* =========================================================
+   ESTADO VAZIO
+========================================================= */
+
+.services-empty {
+  height: 120px;
+  padding: 28px 14px !important;
+
+  color: var(--text-muted) !important;
+  text-align: center;
+
+  font-size: 12px !important;
+  font-weight: 400;
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+.services-page button:focus-visible,
+.services-page a:focus-visible,
+.services-page input:focus-visible {
+  outline: 2px solid var(--mocha);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 900px) {
+  .services-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .services-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .services-page {
+    gap: 24px;
+  }
+
+  .services-heading h2 {
+    font-size: 31px;
+  }
+
+  .services-list-section {
+    padding: 23px 19px 12px;
+  }
+
+  .services-list-heading h3 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .services-page {
+    gap: 21px;
+  }
+
+  .services-heading p {
+    max-width: 320px;
+    font-size: 12px;
+  }
+
+  .services-list-section {
+    padding: 20px 16px 10px;
+  }
+
+  .services-table {
+    min-width: 680px;
+  }
+}
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .services-page *,
+  .services-page *::before,
+  .services-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

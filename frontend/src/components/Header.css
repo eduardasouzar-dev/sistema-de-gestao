@@ -1,0 +1,391 @@
+
+/* =========================================================
+   STUDIO BELLE — HEADER
+   Identidade: Vanilla & Mocha
+   Direção: Premium SaaS · Clean · Acolhedora
+
+   Elementos:
+   - Saudação contextual
+   - Data com hierarquia informativa
+   - Notificações com feedback visual
+   - Avatar integrado ao Sidebar
+   - Iluminação e profundidade discretas
+========================================================= */
+
+.dashboard-header {
+  --header-vanilla: #F8F4EC;
+  --header-porcelain: #FFFDF8;
+  --header-latte: #EDE3D5;
+
+  --header-mocha: #A58B72;
+  --header-mocha-deep: #8E735B;
+  --header-mocha-light: #C5AD94;
+
+  --header-coffee: #665448;
+  --header-coffee-soft: #82766B;
+  --header-muted: #9A8E82;
+
+  --header-border: #E8DED1;
+
+  position: relative;
+  isolation: isolate;
+
+  min-height: 135px;
+  padding: 29px 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  border-bottom: 1px solid var(--header-border);
+
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(237, 227, 213, 0.25),
+      transparent 38%
+    ),
+    linear-gradient(
+      105deg,
+      var(--header-porcelain),
+      #FFFCF7 65%,
+      var(--header-vanilla)
+    );
+
+  box-shadow:
+    0 2px 10px rgba(91, 70, 50, 0.018),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
+.dashboard-header *,
+.dashboard-header *::before,
+.dashboard-header *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   SAUDAÇÃO
+========================================================= */
+
+.header-greeting {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Data */
+
+.header-date-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 3px;
+}
+
+.header-date-indicator {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: var(--header-mocha);
+
+  box-shadow:
+    0 0 0 3px rgba(165, 139, 114, 0.12);
+}
+
+.header-date {
+  color: var(--header-mocha-deep);
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.65px;
+  text-transform: capitalize;
+}
+
+/* Título */
+
+.header-greeting h1 {
+  margin: 0;
+
+  color: var(--header-coffee);
+
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.9px;
+}
+
+/* Descrição */
+
+.header-greeting p {
+  margin: 0;
+
+  color: var(--header-coffee-soft);
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   AÇÕES
+========================================================= */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   NOTIFICAÇÕES
+========================================================= */
+
+.notification-button {
+  position: relative;
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--header-border);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--header-porcelain),
+      var(--header-vanilla)
+    );
+
+  color: var(--header-mocha-deep);
+
+  cursor: pointer;
+
+  box-shadow:
+    0 2px 6px rgba(91, 70, 50, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.notification-icon {
+  font-size: 19px;
+  line-height: 1;
+
+  transition: transform 180ms ease;
+}
+
+.notification-button:hover {
+  transform: translateY(-2px);
+
+  border-color: var(--header-mocha-light);
+
+  background: linear-gradient(
+    145deg,
+    #FFFFFF,
+    #F2E9DD
+  );
+
+  box-shadow:
+    0 5px 12px rgba(91, 70, 50, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.notification-button:hover .notification-icon {
+  transform: rotate(-10deg);
+}
+
+.notification-button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Indicador de notificação */
+
+.notification-dot {
+  position: absolute;
+
+  top: 8px;
+  right: 8px;
+
+  width: 7px;
+  height: 7px;
+
+  border: 1.5px solid var(--header-porcelain);
+  border-radius: 50%;
+
+  background: #A66B59;
+
+  box-shadow:
+    0 0 0 2px rgba(166, 107, 89, 0.12);
+}
+
+/* =========================================================
+   AVATAR
+========================================================= */
+
+.header-avatar {
+  position: relative;
+
+  width: 42px;
+  height: 42px;
+
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  border: 1px solid rgba(165, 139, 114, 0.28);
+  border-radius: 12px;
+
+  background:
+    radial-gradient(
+      circle at 30% 20%,
+      rgba(255, 255, 255, 0.95),
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      #F3E9DC,
+      #E7D8C5
+    );
+
+  color: var(--header-mocha-deep);
+
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+
+  box-shadow:
+    0 3px 8px rgba(91, 70, 50, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.header-avatar:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 5px 12px rgba(91, 70, 50, 0.085),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Status do perfil */
+
+.header-avatar-status {
+  position: absolute;
+
+  right: -2px;
+  bottom: -2px;
+
+  width: 10px;
+  height: 10px;
+
+  border: 2px solid var(--header-porcelain);
+  border-radius: 50%;
+
+  background: #779477;
+}
+
+/* =========================================================
+   ACESSIBILIDADE
+========================================================= */
+
+.notification-button:focus-visible {
+  outline: 2px solid var(--header-mocha);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+========================================================= */
+
+@media (max-width: 900px) {
+  .dashboard-header {
+    padding: 26px 30px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-header {
+    min-height: 115px;
+    padding: 22px 24px;
+  }
+
+  .header-greeting h1 {
+    font-size: 23px;
+  }
+
+  .header-actions {
+    gap: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-header {
+    padding: 20px 17px;
+    gap: 12px;
+  }
+
+  .header-greeting {
+    gap: 5px;
+  }
+
+  .header-date {
+    font-size: 9px;
+    letter-spacing: 0.3px;
+  }
+
+  .header-greeting h1 {
+    font-size: 19px;
+    letter-spacing: -0.6px;
+  }
+
+  .header-greeting p {
+    max-width: 240px;
+    font-size: 11px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .notification-button,
+  .header-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+  }
+}
+
+/* =========================================================
+   MOVIMENTO REDUZIDO
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-header *,
+  .dashboard-header *::before,
+  .dashboard-header *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
