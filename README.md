@@ -1,106 +1,118 @@
-
-# Studio Belle
+# Sistema de Gestão - Studio Belle
 
 <p align="center">
   <strong>Sistema de Gestão para Estúdios de Beleza</strong>
 </p>
 
 <p align="center">
-  Uma aplicação desenvolvida para facilitar a organização de agendamentos,
-  clientes, serviços e informações financeiras de estúdios de beleza.
+  Um sistema web para organizar a rotina de um estúdio de beleza, centralizando agendamentos, clientes, serviços e movimentações financeiras em uma única plataforma.
+</p>
+
+<p align="center">
+  <em>Projeto de portfólio desenvolvido para aplicar conceitos de Engenharia de Software e desenvolvimento full stack.</em>
 </p>
 
 ---
 
 ## Sobre o projeto
 
-O Studio Belle é um sistema de gestão desenvolvido com o objetivo de
-centralizar e simplificar as principais atividades administrativas de
-um estúdio de beleza.
+Trata-se uma aplicação web de gestão desenvolvida para representar a rotina administrativa de um estúdio de beleza.
 
-O projeto busca oferecer uma experiência intuitiva, organizada e
-visualmente agradável, reunindo funcionalidades essenciais para a
-gestão do estabelecimento em uma única plataforma.
+A proposta é reunir, em um único ambiente, informações importantes para o funcionamento do estabelecimento, como agenda de atendimentos, cadastro de clientes, serviços oferecidos e controle financeiro.
+
+Mais do que desenvolver uma interface visual, o projeto busca trabalhar a construção de um sistema completo, considerando a organização dos dados, as regras de negócio, os relacionamentos entre entidades e a comunicação entre frontend, backend e banco de dados.
+
+O sistema está sendo desenvolvido de forma incremental, começando pela estrutura e pelas interfaces da aplicação e avançando para a implementação das regras de negócio e da persistência de dados.
 
 ## Funcionalidades
 
-- [ ] Dashboard com indicadores de desempenho.
-- [ ] Gerenciamento de agendamentos.
-- [ ] Cadastro e gerenciamento de clientes.
-- [ ] Cadastro e gerenciamento de serviços.
-- [ ] Controle financeiro.
-- [ ] Gerenciamento de profissionais.
-- [ ] Relatórios e indicadores.
-- [ ] Configurações do estabelecimento.
+### Desenvolvidas no frontend
+
+- [x] **Dashboard:** visão geral com indicadores, faturamento, resumo de agendamentos e próximos atendimentos.
+- [x] **Agenda:** visualização de agendamentos por dia, semana e mês, com formulário de cadastro.
+- [x] **Clientes:** cadastro, listagem e pesquisa de clientes.
+- [x] **Serviços:** cadastro, listagem, pesquisa e gerenciamento de serviços.
+- [x] **Financeiro:** registro e organização de receitas e despesas, com indicadores e filtros.
+- [x] **Identidade visual:** interface própria, responsiva e consistente entre as páginas.
+
+### Em desenvolvimento e planejamento
+
+- [ ] Integração completa entre as funcionalidades e os dados da aplicação.
+- [ ] Gerenciamento de profissionais e serviços executados por cada profissional.
+- [ ] Regras de disponibilidade e validação de conflitos na agenda.
+- [ ] Agendamentos com múltiplos serviços e profissionais.
+- [ ] Cálculo automático dos horários conforme a duração dos serviços.
+- [ ] Finalização de atendimentos e registro de pagamentos.
+- [ ] Histórico de atendimentos por cliente.
+- [ ] Backend e API REST.
+- [ ] Banco de dados relacional.
+- [ ] Autenticação e controle de acesso por perfil.
+- [ ] Testes automatizados e documentação da API.
+
+## Regras de negócio
+
+A modelagem do sistema considera algumas particularidades da rotina de um estúdio de beleza:
+
+- Um agendamento pode conter um ou mais serviços.
+- Cada serviço de um agendamento pode ser realizado por uma profissional diferente.
+- Os serviços são organizados em sequência, com horários calculados a partir de suas durações.
+- A agenda deve impedir conflitos de horário entre atendimentos da mesma profissional.
+- Uma cliente não pode possuir dois agendamentos sobrepostos.
+- Os valores e as durações dos serviços são registrados no agendamento para preservar as informações do atendimento.
+- A conclusão de um atendimento gera o registro do pagamento e sua movimentação financeira correspondente.
+
+Essas regras orientam a modelagem do banco de dados e a implementação das operações do sistema.
 
 ## Tecnologias utilizadas
 
-As tecnologias utilizadas no desenvolvimento do projeto incluem:
+### Frontend
 
-- **Frontend:** React
-- **Linguagem:** JavaScript
-- **Estilização:** CSS
-- **Roteamento:** React Router DOM
-- **Build Tool:** Vite
-- **Versionamento:** Git e GitHub
+- **React** — construção da interface por componentes.
+- **JavaScript** — linguagem principal da aplicação.
+- **CSS** — estilização e responsividade.
+- **React Router DOM** — gerenciamento de rotas.
+- **Vite** — ambiente de desenvolvimento e build.
 
-<!-- Adicionar backend e banco de dados quando implementados -->
+### Backend e banco de dados
 
-## Demonstração
+- **Node.js** — ambiente de execução JavaScript.
+- **Express** — construção da API REST.
+- **MySQL** — banco de dados relacional.
 
-🔗 **Acesse a aplicação:** [Link da demonstração]
+### Ferramentas
 
-## Capturas de tela
+- **Git e GitHub** — versionamento e gerenciamento do código.
+- **MySQL Workbench** — modelagem e administração do banco de dados.
 
-<!-- Adicionar imagens reais das telas do sistema -->
+## Interface
 
-### Dashboard
+O Studio Belle segue uma direção visual chamada **Vanilla & Mocha**, com uma proposta de luxo discreto, combinando tons claros, neutros e detalhes em champagne.
 
+A interface foi pensada para transmitir organização e sofisticação sem comprometer a clareza das informações e a facilidade de uso.
+
+### Capturas de tela
+
+#### Dashboard
 ![Dashboard](./screenshots/dashboard.png)
 
-### Agenda
-
+#### Agenda
 ![Agenda](./screenshots/agenda.png)
 
-### Clientes
-
+#### Clientes
 ![Clientes](./screenshots/clientes.png)
 
-### Serviços
-
+#### Serviços
 ![Serviços](./screenshots/servicos.png)
 
-### Financeiro
-
+#### Financeiro
 ![Financeiro](./screenshots/financeiro.png)
 
-## Estrutura do projeto
-
-```text
-studio-belle/
-├── frontend/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── styles/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   └── package.json
-│
-├── README.md
-└── .gitignore
-```
 
 ## Como executar o projeto
 
 ### Pré-requisitos
 
-Antes de começar, você precisará ter instalado:
-
-- Node.js
+- [Node.js](https://nodejs.org/)
 - npm
 
 ### Instalação
@@ -108,13 +120,13 @@ Antes de começar, você precisará ter instalado:
 1. Clone o repositório:
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/eduardasouzar-dev/sistema-de-gestao.git
 ```
 
 2. Acesse a pasta do frontend:
 
 ```bash
-cd studio-belle/frontend
+cd sistema-de-gestao/frontend
 ```
 
 3. Instale as dependências:
@@ -123,36 +135,44 @@ cd studio-belle/frontend
 npm install
 ```
 
-4. Execute o projeto:
+4. Inicie o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-5. Acesse no navegador o endereço informado pelo Vite,
-geralmente `http://localhost:5173`.
+5. Acesse no navegador o endereço exibido pelo Vite, geralmente:
 
-## Objetivos do projeto
+```text
+http://localhost:5173
+```
 
-O Studio Belle também tem como objetivo aplicar e aprimorar
-conhecimentos em desenvolvimento de software, incluindo:
+## Objetivos de aprendizagem
 
-- Desenvolvimento de interfaces com React.
-- Componentização e reutilização de código.
-- Gerenciamento de estados.
-- Navegação entre páginas.
-- Organização de projetos frontend.
-- Integração com APIs e bancos de dados.
+O desenvolvimento do Studio Belle faz parte da minha formação em Engenharia de Software e tem como objetivo transformar conhecimentos teóricos em uma aplicação prática.
+
+Durante o projeto, busco desenvolver habilidades em:
+
+- Desenvolvimento de aplicações com React e JavaScript.
+- Organização de componentes e estrutura de projetos.
+- Gerenciamento de estado e compartilhamento de dados.
+- Modelagem de bancos de dados relacionais.
+- Definição e implementação de regras de negócio.
+- Desenvolvimento de APIs REST com Node.js e Express.
+- Integração entre frontend, backend e banco de dados.
+- Versionamento de código com Git e GitHub.
+- Testes, documentação e boas práticas de desenvolvimento.
 
 ## Status do projeto
 
-🚧 Em desenvolvimento.
+**Em desenvolvimento.**
 
-Novas funcionalidades e melhorias estão sendo implementadas
-gradualmente.
+A interface principal já está estruturada, com páginas de Dashboard, Agenda, Clientes, Serviços e Financeiro.
+
+A próxima etapa contempla a consolidação da modelagem de dados, a criação do banco de dados MySQL e o desenvolvimento do backend para integrar as funcionalidades da aplicação.
 
 ## Autoria
 
 Desenvolvido por **Eduarda Souza**.
 
-[GitHub](https://github.com/eduardasouzar-dev)
+[GitHub — eduardasouzar-dev](https://github.com/eduardasouzar-dev)
