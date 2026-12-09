@@ -28,13 +28,24 @@
   --color-border: #E8DED1;
   --color-border-strong: #D3C0A9;
 
+ 
   /* Estados */
-  --color-success: #587760;
-  --color-success-bg: #E8EFE8;
-  --color-warning: #98713D;
-  --color-warning-bg: #F5ECDD;
-  --color-danger: #A45E53;
-  --color-danger-bg: #F5E8E4;
+
+  /* Positivo */
+  --color-success: #34734B;
+  --color-success-text: #28633E;
+  --color-success-bg: #E2EFE3;
+
+  /* Atenção */
+  --color-warning: #A57932;
+  --color-warning-text: #8E6728;
+  --color-warning-bg: #F7EEDB;
+
+  /* Negativo */
+  --color-danger: #B34F46;
+  --color-danger-text: #A63F37;
+  --color-danger-bg: #F6E3E0;
+
 
   /* Tipografia */
   --font-body: 'DM Sans', sans-serif;

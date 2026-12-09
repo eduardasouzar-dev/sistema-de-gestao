@@ -37,15 +37,35 @@ const emptyForm = {
   observations: '',
 }
 
+function normalizeText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 function Clientes() {
   const [clients, setClients] = useState(initialClients)
   const [search, setSearch] = useState('')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formData, setFormData] = useState(emptyForm)
 
-  const filteredClients = clients.filter((client) =>
-    client.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredClients = clients.filter((client) => {
+    const searchText = normalizeText(search)
+
+    if (!searchText) return true
+
+    const name = normalizeText(client.name)
+    const phone = normalizeText(client.phone)
+    const email = normalizeText(client.email)
+
+    return (
+      name.includes(searchText) ||
+      phone.includes(searchText) ||
+      email.includes(searchText)
+    )
+  })
 
   function handleInputChange(event) {
     const { name, value } = event.target
@@ -85,12 +105,16 @@ function Clientes() {
   return (
     <DashboardLayout>
       <section className="clients-page">
-        <div className="clients-heading">
-          <div>
+        {/* CABEÇALHO */}
+        <header className="clients-heading">
+          <div className="clients-heading-content">
             <span className="section-eyebrow">RELACIONAMENTO</span>
-            <h2>Clientes</h2>
+
+            <h2 className="clients-page-title">Gestão de clientes</h2>
+
             <p>
-              Gerencie os cadastros e acompanhe o relacionamento com suas clientes.
+              Consulte informações, organize cadastros e mantenha os dados
+              das clientes sempre atualizados.
             </p>
           </div>
 
@@ -99,35 +123,54 @@ function Clientes() {
             className="clients-new-button"
             onClick={() => setIsFormOpen(true)}
           >
-            + Nova cliente
+            <span aria-hidden="true">+</span>
+            Nova cliente
           </button>
-        </div>
+        </header>
 
-        <section className="clients-overview">
-          <div className="clients-overview-info">
-            <span>Total de clientes cadastradas</span>
-            <strong>{clients.length.toString().padStart(2, '0')}</strong>
-            <p>Pessoas registradas no sistema</p>
-          </div>
-
-          <div className="clients-overview-icon">♙</div>
-        </section>
-
+        {/* LISTAGEM */}
         <section className="clients-list-section">
           <div className="clients-list-heading">
-            <div>
-              <h3>Lista de clientes</h3>
-              <span>Consulte os cadastros do seu estúdio.</span>
+            <div className="clients-list-title">
+              <h3>Clientes cadastradas</h3>
+
+              <p>
+                Consulte e gerencie as informações registradas no estúdio.
+              </p>
             </div>
 
-            <div className="clients-search">
-              <span>⌕</span>
-              <input
-                type="search"
-                placeholder="Buscar cliente..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+            <div className="clients-list-tools">
+              <span className="clients-count">
+                {clients.length.toString().padStart(2, '0')}
+                <span>
+                  {clients.length === 1 ? 'registro' : 'registros'}
+                </span>
+              </span>
+
+              <label className="clients-search">
+                <span className="clients-search-icon" aria-hidden="true">
+                  ⌕
+                </span>
+
+                <input
+                  type="search"
+                  placeholder="Buscar cliente..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  aria-label="Buscar cliente por nome, telefone ou e-mail"
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    className="clients-search-clear"
+                    onClick={() => setSearch('')}
+                    aria-label="Limpar busca"
+                  >
+                    ×
+                  </button>
+                )}
+              </label>
             </div>
           </div>
 
@@ -151,7 +194,9 @@ function Clientes() {
                     <td>{client.email || '—'}</td>
                     <td>{client.since}</td>
                     <td>
-                      <span className="client-status">{client.status}</span>
+                      <span className="client-status">
+                        {client.status}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -159,16 +204,55 @@ function Clientes() {
                 {filteredClients.length === 0 && (
                   <tr>
                     <td colSpan="5" className="clients-empty">
-                      Nenhuma cliente encontrada.
+                      <div className="clients-empty-content">
+                        <span
+                          className="clients-empty-icon"
+                          aria-hidden="true"
+                        >
+                          ⌕
+                        </span>
+
+                        <strong>
+                          {clients.length === 0
+                            ? 'Nenhuma cliente cadastrada'
+                            : 'Nenhuma cliente encontrada'}
+                        </strong>
+
+                        <span>
+                          {clients.length === 0
+                            ? 'Cadastre uma cliente para começar a organizar seus registros.'
+                            : 'Tente buscar por outro nome, telefone ou e-mail.'}
+                        </span>
+
+                        {search && (
+                          <button
+                            type="button"
+                            className="clients-empty-action"
+                            onClick={() => setSearch('')}
+                          >
+                            Limpar busca
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+
+          <div className="clients-list-footer">
+            <span>
+              Exibindo {filteredClients.length} de {clients.length}{' '}
+              {clients.length === 1
+                ? 'cliente cadastrada'
+                : 'clientes cadastradas'}
+            </span>
+          </div>
         </section>
       </section>
 
+      {/* MODAL DE CADASTRO */}
       {isFormOpen && (
         <div className="client-modal-overlay">
           <section
@@ -180,8 +264,12 @@ function Clientes() {
             <div className="client-modal-heading">
               <div>
                 <span className="section-eyebrow">NOVO CADASTRO</span>
+
                 <h3 id="client-modal-title">Nova cliente</h3>
-                <p>Preencha as informações para adicionar uma cliente.</p>
+
+                <p>
+                  Preencha as informações para adicionar uma cliente.
+                </p>
               </div>
 
               <button

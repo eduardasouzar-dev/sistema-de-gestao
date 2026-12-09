@@ -33,8 +33,21 @@
   --border: rgba(165, 139, 114, 0.20);
   --border-strong: rgba(165, 139, 114, 0.34);
 
-  --success: #587760;
-  --success-bg: #E8EFE8;
+  /* Estados semânticos */
+  --success: #34734B;
+  --success-strong: #28633E;
+  --success-bg: #E2EFE3;
+  --success-border: #C9DEC9;
+
+  --danger: #B34F46;
+  --danger-strong: #A63F37;
+  --danger-bg: #F6E3E0;
+  --danger-border: #EBCBC6;
+
+  --warning: #A57932;
+  --warning-strong: #8E6728;
+  --warning-bg: #F7EEDB;
+  --warning-border: #EBDDBB;
 
   --shadow-soft:
     0 2px 8px rgba(91, 70, 50, 0.035),
@@ -96,7 +109,7 @@
   color: var(--coffee);
   font-family: 'Inter', sans-serif;
   font-size: clamp(30px, 3vw, 36px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: -1px;
 }
@@ -406,16 +419,12 @@
 
   padding: 5px 10px;
 
-  border: 1px solid rgba(88, 119, 96, 0.15);
+  border: 1px solid var(--success-border);
   border-radius: 7px;
 
-  background: linear-gradient(
-    145deg,
-    #EDF3ED,
-    var(--success-bg)
-  );
+  background: var(--success-bg);
 
-  color: var(--success);
+  color: var(--success-strong);
 
   font-size: 11px;
   font-weight: 600;
@@ -436,7 +445,45 @@
   background: currentColor;
 
   box-shadow:
-    0 0 0 3px rgba(88, 119, 96, 0.09);
+    0 0 0 3px rgba(52, 115, 75, 0.12);
+}
+
+/* Serviço inativo / desativado */
+
+.service-status.inactive,
+.service-status.inativo,
+.service-status.is-inactive,
+.service-status.is-inativo {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-strong);
+}
+
+.service-status.inactive::before,
+.service-status.inativo::before,
+.service-status.is-inactive::before,
+.service-status.is-inativo::before {
+  box-shadow:
+    0 0 0 3px rgba(179, 79, 70, 0.12);
+}
+
+/* Serviço pendente */
+
+.service-status.pending,
+.service-status.pendente,
+.service-status.is-pending,
+.service-status.is-pendente {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-strong);
+}
+
+.service-status.pending::before,
+.service-status.pendente::before,
+.service-status.is-pending::before,
+.service-status.is-pendente::before {
+  box-shadow:
+    0 0 0 3px rgba(165, 121, 50, 0.12);
 }
 
 /* =========================================================

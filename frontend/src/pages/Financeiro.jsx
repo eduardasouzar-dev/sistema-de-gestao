@@ -1,60 +1,8 @@
 
 import { useState } from 'react'
 import DashboardLayout from '../layouts/DashboardLayout'
+import { useFinance } from '../context/FinanceContext'
 import './Financeiro.css'
-
-const monthlySummary = {
-  income: 8450,
-  expense: 2180,
-}
-
-const transactions = [
-  {
-    id: 1,
-    description: 'Atendimento de manicure',
-    category: 'Serviços',
-    date: '08/12/2026',
-    amount: 45,
-    type: 'income',
-    status: 'Concluído',
-  },
-  {
-    id: 2,
-    description: 'Compra de materiais',
-    category: 'Materiais',
-    date: '07/12/2026',
-    amount: 280,
-    type: 'expense',
-    status: 'Pago',
-  },
-  {
-    id: 3,
-    description: 'Design de sobrancelhas',
-    category: 'Serviços',
-    date: '07/12/2026',
-    amount: 40,
-    type: 'income',
-    status: 'Concluído',
-  },
-  {
-    id: 4,
-    description: 'Conta de energia',
-    category: 'Despesas fixas',
-    date: '05/12/2026',
-    amount: 195,
-    type: 'expense',
-    status: 'Pago',
-  },
-  {
-    id: 5,
-    description: 'Hidratação capilar',
-    category: 'Serviços',
-    date: '04/12/2026',
-    amount: 90,
-    type: 'income',
-    status: 'Concluído',
-  },
-]
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', {
@@ -64,8 +12,41 @@ const formatCurrency = (value) =>
 
 function Financeiro() {
   const [filter, setFilter] = useState('all')
+  const { transactions } = useFinance()
 
-  const balance = monthlySummary.income - monthlySummary.expense
+  // Usa a data local para identificar corretamente o mês atual.
+  const today = new Date()
+  const currentMonth = `${today.getFullYear()}-${String(
+    today.getMonth() + 1,
+  ).padStart(2, '0')}`
+
+  const monthlyTransactions = transactions.filter((transaction) =>
+    transaction.date.startsWith(currentMonth)
+  )
+
+  const monthlyIncome = monthlyTransactions
+    .filter(
+      (transaction) =>
+        transaction.type === 'income' &&
+        transaction.status === 'Concluído'
+    )
+    .reduce(
+      (total, transaction) => total + Number(transaction.amount || 0),
+      0
+    )
+
+  const monthlyExpense = monthlyTransactions
+    .filter(
+      (transaction) =>
+        transaction.type === 'expense' &&
+        transaction.status === 'Pago'
+    )
+    .reduce(
+      (total, transaction) => total + Number(transaction.amount || 0),
+      0
+    )
+
+  const balance = monthlyIncome - monthlyExpense
 
   const balanceStatus =
     balance > 0 ? 'positive' : balance < 0 ? 'negative' : 'neutral'
@@ -80,15 +61,15 @@ function Financeiro() {
   const indicators = [
     {
       label: 'Receitas do mês',
-      value: formatCurrency(monthlySummary.income),
-      detail: 'Total de entradas',
+      value: formatCurrency(monthlyIncome),
+      detail: 'Total de entradas concluídas',
       icon: '↗',
       type: 'income',
     },
     {
       label: 'Despesas do mês',
-      value: formatCurrency(monthlySummary.expense),
-      detail: 'Total de saídas',
+      value: formatCurrency(monthlyExpense),
+      detail: 'Total de saídas pagas',
       icon: '↘',
       type: 'expense',
     },
@@ -101,25 +82,42 @@ function Financeiro() {
     },
   ]
 
-  const filteredTransactions = transactions.filter((transaction) => {
-    if (filter === 'all') return true
-    return transaction.type === filter
-  })
+  const filteredTransactions = transactions
+    .filter((transaction) => {
+      if (filter === 'all') return true
+      return transaction.type === filter
+    })
+    .sort((a, b) => {
+      return (
+        b.date.localeCompare(a.date) ||
+        String(b.id).localeCompare(String(a.id))
+      )
+    })
+
+  const currentMonthLabel = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  }).format(today)
 
   return (
     <DashboardLayout>
       <section className="finance-page">
-        <div className="finance-heading">
+        <header className="finance-heading">
           <div>
             <span className="section-eyebrow">CONTROLE DO NEGÓCIO</span>
-            <h2>Financeiro</h2>
+
+            <h2>Gestão financeira</h2>
+
             <p>
               Acompanhe as receitas, despesas e resultados do seu estúdio.
             </p>
           </div>
-        </div>
+        </header>
 
-        <section className="finance-indicators">
+        <section
+          className="finance-indicators"
+          aria-label="Resumo financeiro do mês"
+        >
           {indicators.map((item) => (
             <article
               className={`finance-card ${item.type}`}
@@ -127,15 +125,23 @@ function Financeiro() {
             >
               <div className="finance-card-top">
                 <span>{item.label}</span>
-                <div className="finance-card-icon">{item.icon}</div>
+
+                <div className="finance-card-icon" aria-hidden="true">
+                  {item.icon}
+                </div>
               </div>
 
               <strong>{item.value}</strong>
 
-              <p className={item.type.includes('balance') ? 'balance-detail' : ''}>
+              <p
+                className={
+                  item.type.includes('balance') ? 'balance-detail' : ''
+                }
+              >
                 {item.type.includes('balance') && (
                   <span className="balance-indicator-dot" />
                 )}
+
                 {item.detail}
               </p>
             </article>
@@ -146,17 +152,25 @@ function Financeiro() {
           <div className="finance-transactions-heading">
             <div>
               <h3>Movimentações recentes</h3>
-              <span>Confira as últimas entradas e saídas do estúdio.</span>
+
+              <span>
+                Confira as últimas entradas e saídas do estúdio.
+              </span>
             </div>
 
             <span className="finance-period">
               <span className="period-dot" />
-              Dezembro de 2026
+
+              {currentMonthLabel}
             </span>
           </div>
 
           <div className="finance-toolbar">
-            <div className="finance-filters" aria-label="Filtrar movimentações">
+            <div
+              className="finance-filters"
+              role="group"
+              aria-label="Filtrar movimentações"
+            >
               <button
                 type="button"
                 className={filter === 'all' ? 'active' : ''}
@@ -213,22 +227,33 @@ function Financeiro() {
                     <td className="transaction-description">
                       <span
                         className={`transaction-type-icon ${transaction.type}`}
+                        aria-hidden="true"
                       >
                         {transaction.type === 'income' ? '↗' : '↘'}
                       </span>
+
                       {transaction.description}
                     </td>
 
                     <td>{transaction.category}</td>
-                    <td>{transaction.date}</td>
 
-                    <td className={`transaction-amount ${transaction.type}`}>
+                    <td>
+                      {new Date(
+                        `${transaction.date}T12:00:00`
+                      ).toLocaleDateString('pt-BR')}
+                    </td>
+
+                    <td
+                      className={`transaction-amount ${transaction.type}`}
+                    >
                       {transaction.type === 'income' ? '+' : '−'}
                       {formatCurrency(transaction.amount)}
                     </td>
 
                     <td>
-                      <span className={`transaction-status ${transaction.type}`}>
+                      <span
+                        className={`transaction-status ${transaction.type}`}
+                      >
                         {transaction.status}
                       </span>
                     </td>
@@ -238,7 +263,15 @@ function Financeiro() {
                 {filteredTransactions.length === 0 && (
                   <tr>
                     <td colSpan="5" className="finance-empty">
-                      Nenhuma movimentação encontrada.
+                      <div className="finance-empty-content">
+                        <span className="finance-empty-icon">↗</span>
+
+                        <strong>Nenhuma movimentação encontrada</strong>
+
+                        <span>
+                          Não há lançamentos nesta categoria no momento.
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 )}

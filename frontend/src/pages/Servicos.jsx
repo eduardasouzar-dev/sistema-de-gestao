@@ -46,41 +46,75 @@ const services = [
   },
 ]
 
+function normalizeText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
 function Servicos() {
   const [search, setSearch] = useState('')
 
-  const filteredServices = services.filter((service) =>
-    service.name.toLowerCase().includes(search.toLowerCase())
-  )
+  const searchText = normalizeText(search)
+
+  const filteredServices = services.filter((service) => {
+    if (!searchText) return true
+
+    return (
+      normalizeText(service.name).includes(searchText) ||
+      normalizeText(service.category).includes(searchText)
+    )
+  })
 
   return (
     <DashboardLayout>
       <section className="services-page">
-        <div className="services-heading">
+        <header className="services-heading">
           <div>
             <span className="section-eyebrow">CATÁLOGO DO ESTÚDIO</span>
-            <h2>Serviços</h2>
+
+            <h2>Gestão de serviços</h2>
+
             <p>
-              Organize os procedimentos, valores e tempos de atendimento do estúdio.
+              Organize os procedimentos, valores e tempos de atendimento do
+              estúdio.
             </p>
           </div>
-        </div>
+        </header>
 
         <section className="services-list-section">
           <div className="services-list-heading">
-            <div>
+            <div className="services-list-title">
               <h3>Lista de serviços</h3>
-              <span>Consulte os procedimentos oferecidos.</span>
+
+              <span>
+                Consulte os procedimentos oferecidos.
+              </span>
             </div>
 
             <div className="services-search">
-              <span>⌕</span>
+              <span aria-hidden="true">⌕</span>
+
               <input
                 type="search"
-                placeholder="Buscar serviço..."
+                placeholder="Buscar serviço ou categoria..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
+                aria-label="Buscar serviço ou categoria"
               />
+
+              {search && (
+                <button
+                  type="button"
+                  className="services-search-clear"
+                  onClick={() => setSearch('')}
+                  aria-label="Limpar pesquisa"
+                >
+                  ×
+                </button>
+              )}
             </div>
           </div>
 
@@ -100,11 +134,17 @@ function Servicos() {
                 {filteredServices.map((service) => (
                   <tr key={service.id}>
                     <td className="service-name">{service.name}</td>
+
                     <td>{service.category}</td>
+
                     <td>{service.duration}</td>
+
                     <td className="service-price">{service.price}</td>
+
                     <td>
-                      <span className="service-status">{service.status}</span>
+                      <span className="service-status">
+                        {service.status}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -112,12 +152,27 @@ function Servicos() {
                 {filteredServices.length === 0 && (
                   <tr>
                     <td colSpan="5" className="services-empty">
-                      Nenhum serviço encontrado.
+                      <div className="services-empty-content">
+                        <span className="services-empty-icon">⌕</span>
+
+                        <strong>Nenhum serviço encontrado</strong>
+
+                        <span>
+                          Tente buscar por outro nome ou categoria.
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="services-list-footer">
+            <span>
+              Exibindo <strong>{filteredServices.length}</strong> de{' '}
+              <strong>{services.length}</strong> serviços
+            </span>
           </div>
         </section>
       </section>
