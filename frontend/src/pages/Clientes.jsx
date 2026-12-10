@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import DashboardLayout from '../layouts/DashboardLayout'
 import './Clientes.css'
 
@@ -253,99 +254,101 @@ function Clientes() {
       </section>
 
       {/* MODAL DE CADASTRO */}
-      {isFormOpen && (
-        <div className="client-modal-overlay">
-          <section
-            className="client-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="client-modal-title"
-          >
-            <div className="client-modal-heading">
-              <div>
-                <span className="section-eyebrow">NOVO CADASTRO</span>
+      {isFormOpen &&
+        createPortal(
+          <div className="client-modal-overlay">
+            <section
+              className="client-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="client-modal-title"
+            >
+              <div className="client-modal-heading">
+                <div>
+                  <span className="section-eyebrow">NOVO CADASTRO</span>
 
-                <h3 id="client-modal-title">Nova cliente</h3>
+                  <h3 id="client-modal-title">Nova cliente</h3>
 
-                <p>
-                  Preencha as informações para adicionar uma cliente.
-                </p>
-              </div>
+                  <p>
+                    Preencha as informações para adicionar uma cliente.
+                  </p>
+                </div>
 
-              <button
-                type="button"
-                className="client-modal-close"
-                onClick={handleCloseForm}
-                aria-label="Fechar formulário"
-              >
-                ×
-              </button>
-            </div>
-
-            <form className="client-form" onSubmit={handleSubmit}>
-              <label>
-                Nome completo *
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Digite o nome da cliente"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  required
-                />
-              </label>
-
-              <label>
-                Telefone *
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="(00) 00000-0000"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  required
-                />
-              </label>
-
-              <label>
-                E-mail
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="cliente@email.com"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              <label>
-                Observações
-                <textarea
-                  name="observations"
-                  placeholder="Informações adicionais sobre a cliente..."
-                  rows="3"
-                  value={formData.observations}
-                  onChange={handleInputChange}
-                />
-              </label>
-
-              <div className="client-form-actions">
                 <button
                   type="button"
-                  className="client-cancel-button"
+                  className="client-modal-close"
                   onClick={handleCloseForm}
+                  aria-label="Fechar formulário"
                 >
-                  Cancelar
-                </button>
-
-                <button type="submit" className="client-save-button">
-                  Salvar cliente
+                  ×
                 </button>
               </div>
-            </form>
-          </section>
-        </div>
-      )}
+
+              <form className="client-form" onSubmit={handleSubmit}>
+                <label>
+                  Nome completo *
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Digite o nome da cliente"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Telefone *
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="(00) 00000-0000"
+                    value={formData.phone}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </label>
+
+                <label>
+                  E-mail
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="cliente@email.com"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                  />
+                </label>
+
+                <label>
+                  Observações
+                  <textarea
+                    name="observations"
+                    placeholder="Informações adicionais sobre a cliente..."
+                    rows="3"
+                    value={formData.observations}
+                    onChange={handleInputChange}
+                  />
+                </label>
+
+                <div className="client-form-actions">
+                  <button
+                    type="button"
+                    className="client-cancel-button"
+                    onClick={handleCloseForm}
+                  >
+                    Cancelar
+                  </button>
+
+                  <button type="submit" className="client-save-button">
+                    Salvar cliente
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>,
+          document.body
+        )}
     </DashboardLayout>
   )
 }

@@ -57,31 +57,52 @@ function loadTransactions() {
   try {
     const savedTransactions = localStorage.getItem(STORAGE_KEY)
 
-    return savedTransactions
-      ? JSON.parse(savedTransactions)
-      : initialTransactions
-  } catch {
-    return initialTransactions
+    if (savedTransactions) {
+      const parsedTransactions = JSON.parse(savedTransactions)
+
+      if (Array.isArray(parsedTransactions)) {
+        return parsedTransactions
+      }
+    }
+  } catch (error) {
+    console.error('Não foi possível carregar as transações:', error)
   }
+
+  return initialTransactions
 }
 
 export function FinanceProvider({ children }) {
   const [transactions, setTransactions] = useState(loadTransactions)
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
+    } catch (error) {
+      console.error('Não foi possível salvar as transações:', error)
+    }
   }, [transactions])
 
   function addTransaction(transaction) {
     const newTransaction = {
       ...transaction,
-      id: crypto.randomUUID(),
+      id: transaction.id ?? crypto.randomUUID(),
     }
 
-    setTransactions((current) => [
-      newTransaction,
-      ...current,
-    ])
+    setTransactions((current) => {
+      // Impede que um mesmo agendamento gere duas receitas.
+      if (
+        newTransaction.appointmentId != null &&
+        current.some(
+          (item) =>
+            String(item.appointmentId) ===
+            String(newTransaction.appointmentId),
+        )
+      ) {
+        return current
+      }
+
+      return [newTransaction, ...current]
+    })
   }
 
   function updateTransaction(id, updates) {
@@ -89,14 +110,14 @@ export function FinanceProvider({ children }) {
       current.map((transaction) =>
         transaction.id === id
           ? { ...transaction, ...updates }
-          : transaction
-      )
+          : transaction,
+      ),
     )
   }
 
   function deleteTransaction(id) {
     setTransactions((current) =>
-      current.filter((transaction) => transaction.id !== id)
+      current.filter((transaction) => transaction.id !== id),
     )
   }
 
@@ -119,7 +140,7 @@ export function useFinance() {
 
   if (!context) {
     throw new Error(
-      'useFinance deve ser utilizado dentro de FinanceProvider'
+      'useFinance deve ser utilizado dentro de FinanceProvider.',
     )
   }
 

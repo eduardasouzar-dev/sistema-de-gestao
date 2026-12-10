@@ -1,21 +1,38 @@
+
+/* =========================================================
+   STUDIO BELLE — ESTILOS GERAIS DA APLICAÇÃO
+   Identidade: Pearl & Eucalyptus
+========================================================= */
+
+/* =========================================================
+   COUNTER
+========================================================= */
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
   border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
+
+  color: var(--color-action);
+  background: var(--color-action-soft);
+
   border: 2px solid transparent;
   transition: border-color 0.3s;
   margin-bottom: 24px;
 
   &:hover {
-    border-color: var(--accent-border);
+    border-color: var(--color-border-eucalyptus);
   }
+
   &:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--color-action);
     outline-offset: 2px;
   }
 }
+
+/* =========================================================
+   HERO
+========================================================= */
 
 .hero {
   position: relative;
@@ -42,7 +59,12 @@
     z-index: 1;
     top: 34px;
     height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+
+    transform:
+      perspective(2000px)
+      rotateZ(300deg)
+      rotateX(44deg)
+      rotateY(39deg)
       scale(1.4);
   }
 
@@ -51,17 +73,28 @@
     top: 107px;
     height: 26px;
     width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+
+    transform:
+      perspective(2000px)
+      rotateZ(300deg)
+      rotateX(40deg)
+      rotateY(39deg)
       scale(0.8);
   }
 }
+
+/* =========================================================
+   CENTER
+========================================================= */
 
 #center {
   display: flex;
   flex-direction: column;
   gap: 25px;
+
   place-content: center;
   place-items: center;
+
   flex-grow: 1;
 
   @media (max-width: 1024px) {
@@ -70,14 +103,20 @@
   }
 }
 
+/* =========================================================
+   NEXT STEPS
+========================================================= */
+
 #next-steps {
   display: flex;
-  border-top: 1px solid var(--border);
+
+  border-top: 1px solid var(--color-border);
   text-align: left;
 
   & > div {
     flex: 1 1 0;
     padding: 32px;
+
     @media (max-width: 1024px) {
       padding: 24px 20px;
     }
@@ -87,6 +126,8 @@
     margin-bottom: 16px;
     width: 22px;
     height: 22px;
+
+    color: var(--color-action);
   }
 
   @media (max-width: 1024px) {
@@ -95,20 +136,30 @@
   }
 }
 
+/* =========================================================
+   DOCUMENTAÇÃO
+========================================================= */
+
 #docs {
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--color-border);
 
   @media (max-width: 1024px) {
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--color-border);
   }
 }
+
+/* =========================================================
+   LINKS E RECURSOS
+========================================================= */
 
 #next-steps ul {
   list-style: none;
   padding: 0;
+
   display: flex;
   gap: 8px;
+
   margin: 32px 0 0;
 
   .logo {
@@ -116,20 +167,35 @@
   }
 
   a {
-    color: var(--text-h);
+    color: var(--color-eucalyptus-dark);
     font-size: 16px;
+
     border-radius: 6px;
-    background: var(--social-bg);
+    background: var(--color-action-soft);
+
     display: flex;
     padding: 6px 12px;
     align-items: center;
     gap: 8px;
+
     text-decoration: none;
-    transition: box-shadow 0.3s;
+
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease,
+      color 0.3s ease;
 
     &:hover {
-      box-shadow: var(--shadow);
+      color: var(--color-eucalyptus-dark);
+      background: var(--color-eucalyptus-mist);
+      box-shadow: var(--shadow-soft);
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-action);
+      outline-offset: 3px;
+    }
+
     .button-icon {
       height: 18px;
       width: 18px;
@@ -153,13 +219,22 @@
   }
 }
 
+/* =========================================================
+   DIVISOR
+========================================================= */
+
 #spacer {
   height: 88px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border);
+
   @media (max-width: 1024px) {
     height: 48px;
   }
 }
+
+/* =========================================================
+   MARCADORES DECORATIVOS
+========================================================= */
 
 .ticks {
   position: relative;
@@ -170,15 +245,17 @@
     content: '';
     position: absolute;
     top: -4.5px;
+
     border: 5px solid transparent;
   }
 
   &::before {
     left: 0;
-    border-left-color: var(--border);
+    border-left-color: var(--color-border);
   }
+
   &::after {
     right: 0;
-    border-right-color: var(--border);
+    border-right-color: var(--color-border);
   }
 }

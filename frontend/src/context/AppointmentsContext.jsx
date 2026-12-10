@@ -1,9 +1,17 @@
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react'
+
+import { useFinance } from './FinanceContext'
 
 const AppointmentsContext = createContext(null)
 
 const STORAGE_KEY = 'studio-belle-appointments'
+const CHECK_INTERVAL = 15000
 
 function getDateKeyFromOffset(offset) {
   const date = new Date()
@@ -134,8 +142,8 @@ const initialAppointments = [
     start: '10:00',
     duration: 60,
     client: 'Cláudia Ferreira',
-    service: 'Design de sobrancelhas',
     professionalId: 'renata',
+    service: 'Design de sobrancelhas',
     status: 'confirmado',
   },
 ]
@@ -158,21 +166,57 @@ function loadAppointments() {
   return initialAppointments
 }
 
+function getAppointmentEnd(appointment) {
+  if (!appointment.date || !appointment.start) {
+    return null
+  }
+
+  const duration = Number(appointment.duration)
+
+  if (!Number.isFinite(duration) || duration <= 0) {
+    return null
+  }
+
+  const startDate = new Date(
+    `${appointment.date}T${appointment.start}:00`,
+  )
+
+  if (Number.isNaN(startDate.getTime())) {
+    return null
+  }
+
+  const endDate = new Date(startDate)
+  endDate.setMinutes(endDate.getMinutes() + duration)
+
+  return endDate
+}
+
 export function AppointmentsProvider({ children }) {
   const [appointments, setAppointments] = useState(loadAppointments)
 
+  const { transactions, addTransaction } = useFinance()
+
+  // Persiste os agendamentos.
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments))
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(appointments),
+      )
     } catch (error) {
       console.error('Não foi possível salvar os agendamentos:', error)
     }
   }, [appointments])
 
+  // Cria um novo agendamento.
   function addAppointment(appointment) {
-    setAppointments((current) => [...current, appointment])
+    setAppointments((current) => [
+      ...current,
+      appointment,
+    ])
   }
 
+  // Atualiza o status de um agendamento.
   function updateAppointmentStatus(id, status) {
     setAppointments((current) =>
       current.map((appointment) =>
@@ -182,6 +226,74 @@ export function AppointmentsProvider({ children }) {
       ),
     )
   }
+
+  // Verifica e conclui atendimentos que já terminaram.
+  useEffect(() => {
+    function checkCompletedAppointments() {
+      const now = new Date()
+
+      appointments.forEach((appointment) => {
+        if (
+          appointment.status !== 'pendente' &&
+          appointment.status !== 'confirmado'
+        ) {
+          return
+        }
+
+        const endDate = getAppointmentEnd(appointment)
+
+        // Ignora agendamentos inválidos ou que ainda não terminaram.
+        if (!endDate || endDate > now) {
+          return
+        }
+
+        const hasValidPrice =
+          typeof appointment.servicePrice === 'number' &&
+          Number.isFinite(appointment.servicePrice) &&
+          appointment.servicePrice >= 0
+
+        // Gera receita somente quando existe um preço válido.
+        if (hasValidPrice) {
+          const existingTransaction = transactions.find(
+            (transaction) =>
+              String(transaction.appointmentId) ===
+                String(appointment.id) &&
+              transaction.type === 'income',
+          )
+
+          if (!existingTransaction) {
+            addTransaction({
+              id: `appointment-${appointment.id}`,
+              appointmentId: appointment.id,
+              description: `Atendimento de ${appointment.service} — ${appointment.client}`,
+              category: 'Serviços',
+              date: appointment.date,
+              amount: appointment.servicePrice,
+              type: 'income',
+              status: 'Concluído',
+            })
+          }
+        }
+
+        // Conclui o atendimento mesmo quando não existe preço.
+        updateAppointmentStatus(
+          appointment.id,
+          'concluido',
+        )
+      })
+    }
+
+    // Verifica imediatamente ao abrir ou atualizar os dados.
+    checkCompletedAppointments()
+
+    // Continua verificando enquanto o sistema estiver aberto.
+    const intervalId = setInterval(
+      checkCompletedAppointments,
+      CHECK_INTERVAL,
+    )
+
+    return () => clearInterval(intervalId)
+  }, [appointments, transactions])
 
   return (
     <AppointmentsContext.Provider
