@@ -1,50 +1,8 @@
 
 import { useState } from 'react'
 import DashboardLayout from '../layouts/DashboardLayout'
+import { useServices } from '../context/ServicesContext'
 import './Servicos.css'
-
-const services = [
-  {
-    id: 1,
-    name: 'Manicure',
-    category: 'Unhas',
-    duration: '1 hora',
-    price: 'R$ 45,00',
-    status: 'Ativo',
-  },
-  {
-    id: 2,
-    name: 'Pedicure',
-    category: 'Unhas',
-    duration: '1 hora',
-    price: 'R$ 50,00',
-    status: 'Ativo',
-  },
-  {
-    id: 3,
-    name: 'Design de sobrancelhas',
-    category: 'Sobrancelhas',
-    duration: '30 minutos',
-    price: 'R$ 40,00',
-    status: 'Ativo',
-  },
-  {
-    id: 4,
-    name: 'Escova',
-    category: 'Cabelos',
-    duration: '1 hora',
-    price: 'R$ 65,00',
-    status: 'Ativo',
-  },
-  {
-    id: 5,
-    name: 'Hidratação capilar',
-    category: 'Cabelos',
-    duration: '1 hora e 30 minutos',
-    price: 'R$ 90,00',
-    status: 'Ativo',
-  },
-]
 
 function normalizeText(value) {
   return String(value || '')
@@ -54,8 +12,31 @@ function normalizeText(value) {
     .trim()
 }
 
+function formatCurrency(value) {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(value)
+}
+
+function formatDuration(minutes) {
+  if (minutes < 60) {
+    return `${minutes} minutos`
+  }
+
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+
+  if (remainingMinutes === 0) {
+    return hours === 1 ? '1 hora' : `${hours} horas`
+  }
+
+  return `${hours}h ${remainingMinutes}min`
+}
+
 function Servicos() {
   const [search, setSearch] = useState('')
+  const { services } = useServices()
 
   const searchText = normalizeText(search)
 
@@ -137,9 +118,11 @@ function Servicos() {
 
                     <td>{service.category}</td>
 
-                    <td>{service.duration}</td>
+                    <td>{formatDuration(service.duration)}</td>
 
-                    <td className="service-price">{service.price}</td>
+                    <td className="service-price">
+                      {formatCurrency(service.price)}
+                    </td>
 
                     <td>
                       <span className="service-status">

@@ -1,10 +1,13 @@
-
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+import { useAppointments } from '../context/AppointmentsContext'
+import { useServices } from '../context/ServicesContext'
 import DashboardLayout from '../layouts/DashboardLayout'
 import './Agenda.css'
 
 /* =========================================================
-   DADOS DE DEMONSTRAÇÃO
+   DADOS DA AGENDA
 ========================================================= */
 
 const WORKDAY = {
@@ -13,12 +16,10 @@ const WORKDAY = {
   latestStart: '17:00',
 }
 
-const APPOINTMENT_DURATION = 60
-
 const PROFESSIONALS = {
-  camila: { name: 'Camila', tone: 'champagne' },
-  renata: { name: 'Renata', tone: 'bronze' },
-  beatriz: { name: 'Beatriz', tone: 'olive' },
+  camila: { name: 'Camila', tone: 'eucalyptus' },
+  renata: { name: 'Renata', tone: 'sage' },
+  beatriz: { name: 'Beatriz', tone: 'mist' },
 }
 
 const STATUS = {
@@ -35,7 +36,7 @@ const PERIODS = [
 ]
 
 /* =========================================================
-   FUNÇÕES AUXILIARES DE DATA
+   DATAS E FORMATAÇÃO
 ========================================================= */
 
 function getTodayKey() {
@@ -50,148 +51,13 @@ function getDateKeyFromDate(date) {
   return `${year}-${month}-${day}`
 }
 
-function getDateKeyFromOffset(offset) {
-  const date = new Date()
-  date.setHours(12, 0, 0, 0)
-  date.setDate(date.getDate() + offset)
-
-  return getDateKeyFromDate(date)
-}
-
-const initialAppointments = [
-  {
-    id: 1,
-    date: getDateKeyFromOffset(0),
-    start: '09:00',
-    duration: 60,
-    client: 'Maria Oliveira',
-    service: 'Manicure',
-    professionalId: 'camila',
-    status: 'confirmado',
-  },
-  {
-    id: 2,
-    date: getDateKeyFromOffset(0),
-    start: '10:30',
-    duration: 90,
-    client: 'Ana Costa',
-    service: 'Design de sobrancelhas',
-    professionalId: 'renata',
-    status: 'confirmado',
-  },
-  {
-    id: 3,
-    date: getDateKeyFromOffset(0),
-    start: '13:00',
-    duration: 60,
-    client: 'Juliana Lima',
-    service: 'Escova',
-    professionalId: 'beatriz',
-    status: 'pendente',
-  },
-  {
-    id: 4,
-    date: getDateKeyFromOffset(-1),
-    start: '09:30',
-    duration: 60,
-    client: 'Fernanda Alves',
-    service: 'Manicure',
-    professionalId: 'camila',
-    status: 'concluido',
-  },
-  {
-    id: 5,
-    date: getDateKeyFromOffset(-1),
-    start: '14:00',
-    duration: 90,
-    client: 'Laura Martins',
-    service: 'Hidratação',
-    professionalId: 'beatriz',
-    status: 'concluido',
-  },
-  {
-    id: 6,
-    date: getDateKeyFromOffset(1),
-    start: '10:00',
-    duration: 120,
-    client: 'Beatriz Souza',
-    service: 'Alongamento de unhas',
-    professionalId: 'camila',
-    status: 'confirmado',
-  },
-  {
-    id: 7,
-    date: getDateKeyFromOffset(1),
-    start: '15:00',
-    duration: 60,
-    client: 'Paula Mendes',
-    service: 'Escova',
-    professionalId: 'renata',
-    status: 'pendente',
-  },
-  {
-    id: 8,
-    date: getDateKeyFromOffset(3),
-    start: '11:00',
-    duration: 60,
-    client: 'Isabela Rocha',
-    service: 'Design de sobrancelhas',
-    professionalId: 'renata',
-    status: 'confirmado',
-  },
-  {
-    id: 9,
-    date: getDateKeyFromOffset(3),
-    start: '16:00',
-    duration: 90,
-    client: 'Carolina Lima',
-    service: 'Corte e escova',
-    professionalId: 'beatriz',
-    status: 'confirmado',
-  },
-  {
-    id: 10,
-    date: getDateKeyFromOffset(8),
-    start: '09:00',
-    duration: 60,
-    client: 'Amanda Ribeiro',
-    service: 'Manicure',
-    professionalId: 'camila',
-    status: 'confirmado',
-  },
-  {
-    id: 11,
-    date: getDateKeyFromOffset(12),
-    start: '13:30',
-    duration: 90,
-    client: 'Patrícia Nunes',
-    service: 'Hidratação',
-    professionalId: 'beatriz',
-    status: 'pendente',
-  },
-  {
-    id: 12,
-    date: getDateKeyFromOffset(18),
-    start: '10:00',
-    duration: 60,
-    client: 'Cláudia Ferreira',
-    service: 'Design de sobrancelhas',
-    professionalId: 'renata',
-    status: 'confirmado',
-  },
-]
-
 const EMPTY_FORM = {
   client: '',
-  service: '',
+  serviceId: '',
   date: getTodayKey(),
   start: '09:00',
   professionalId: 'camila',
 }
-
-/* =========================================================
-   FUNÇÕES AUXILIARES
-========================================================= */
 
 function toMinutes(time) {
   const [hours, minutes] = time.split(':').map(Number)
@@ -208,6 +74,13 @@ function formatDuration(totalMinutes) {
   return `${hours}h ${minutes}min`
 }
 
+function formatCurrency(value) {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(value)
+}
+
 function pluralize(count, singular, plural) {
   return `${count} ${count === 1 ? singular : plural}`
 }
@@ -215,7 +88,36 @@ function pluralize(count, singular, plural) {
 function addDays(date, amount) {
   const result = new Date(date)
   result.setDate(result.getDate() + amount)
+
   return result
+}
+
+function shiftReferenceDate(referenceDate, period, direction) {
+  const date = new Date(`${referenceDate}T12:00:00`)
+
+  if (period === 'day') {
+    return getDateKeyFromDate(addDays(date, direction))
+  }
+
+  if (period === 'week') {
+    return getDateKeyFromDate(addDays(date, direction * 7))
+  }
+
+  const year = date.getFullYear()
+  const month = date.getMonth() + direction
+  const day = date.getDate()
+
+  const lastDayOfTargetMonth = new Date(
+    year,
+    month + 1,
+    0,
+  ).getDate()
+
+  const adjustedDay = Math.min(day, lastDayOfTargetMonth)
+
+  return getDateKeyFromDate(
+    new Date(year, month, adjustedDay, 12),
+  )
 }
 
 function getPeriodRange(period, referenceDate) {
@@ -324,6 +226,10 @@ function groupByDate(items) {
   )
 }
 
+/* =========================================================
+   VALIDAÇÃO DE CONFLITOS
+========================================================= */
+
 function hasScheduleConflict(appointments, newAppointment) {
   const newStart = toMinutes(newAppointment.start)
   const newEnd = newStart + newAppointment.duration
@@ -338,7 +244,8 @@ function hasScheduleConflict(appointments, newAppointment) {
     }
 
     const existingStart = toMinutes(appointment.start)
-    const existingEnd = existingStart + appointment.duration
+    const existingDuration = Number(appointment.duration) || 60
+    const existingEnd = existingStart + existingDuration
 
     return newStart < existingEnd && newEnd > existingStart
   })
@@ -351,37 +258,87 @@ function hasScheduleConflict(appointments, newAppointment) {
 function Agenda() {
   const [period, setPeriod] = useState('day')
   const [selectedDate, setSelectedDate] = useState(getTodayKey)
-  const [appointments, setAppointments] = useState(initialAppointments)
+
+  const { appointments, addAppointment } = useAppointments()
+  const { services } = useServices()
+
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState('')
 
   const newAppointmentButtonRef = useRef(null)
   const clientInputRef = useRef(null)
+  const modalRef = useRef(null)
+
+  const activeServices = services.filter(
+    (service) => service.status === 'Ativo',
+  )
+
+  const selectedService = activeServices.find(
+    (service) => String(service.id) === formData.serviceId,
+  )
+
+  /* =======================================================
+     MODAL: FOCO, TECLADO E SCROLL
+  ======================================================= */
 
   useEffect(() => {
     if (!isModalOpen) return
 
-    clientInputRef.current?.focus()
+    const previousFocus = document.activeElement
+    const previousOverflow = document.body.style.overflow
 
-    function handleEscape(event) {
+    document.body.style.overflow = 'hidden'
+
+    clientInputRef.current?.focus({ preventScroll: true })
+
+    function handleModalKeyboard(event) {
       if (event.key === 'Escape') {
         handleCloseModal()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusableElements = modalRef.current?.querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+      )
+
+      if (!focusableElements?.length) return
+
+      const firstElement = focusableElements[0]
+      const lastElement = focusableElements[focusableElements.length - 1]
+
+      if (
+        event.shiftKey &&
+        document.activeElement === firstElement
+      ) {
+        event.preventDefault()
+        lastElement.focus()
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === lastElement
+      ) {
+        event.preventDefault()
+        firstElement.focus()
       }
     }
 
-    document.addEventListener('keydown', handleEscape)
+    document.addEventListener('keydown', handleModalKeyboard)
 
     return () => {
-      document.removeEventListener('keydown', handleEscape)
+      document.removeEventListener('keydown', handleModalKeyboard)
+      document.body.style.overflow = previousOverflow
+
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus({ preventScroll: true })
+      }
     }
   }, [isModalOpen])
 
-  useEffect(() => {
-    if (!isModalOpen) {
-      newAppointmentButtonRef.current?.focus()
-    }
-  }, [isModalOpen])
+  /* =======================================================
+     DADOS DO PERÍODO
+  ======================================================= */
 
   const weekday = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
@@ -420,7 +377,8 @@ function Agenda() {
   ).length
 
   const bookedMinutes = activeAppointments.reduce(
-    (total, item) => total + item.duration,
+    (total, item) =>
+      total + (Number(item.duration) || 60),
     0,
   )
 
@@ -436,13 +394,28 @@ function Agenda() {
     month: 'Programação do mês',
   }[period]
 
+  /* =======================================================
+     AÇÕES
+  ======================================================= */
+
   function handleOpenModal() {
     setFormData({
       ...EMPTY_FORM,
       date: selectedDate,
     })
+
     setFormError('')
     setIsModalOpen(true)
+  }
+
+  function handleCloseModal() {
+    setFormData({
+      ...EMPTY_FORM,
+      date: selectedDate,
+    })
+
+    setFormError('')
+    setIsModalOpen(false)
   }
 
   function handleInputChange(event) {
@@ -456,17 +429,36 @@ function Agenda() {
     setFormError('')
   }
 
-  function handleCloseModal() {
-    setFormData({
-      ...EMPTY_FORM,
-      date: selectedDate,
-    })
-    setFormError('')
-    setIsModalOpen(false)
+  function handleDateNavigation(direction) {
+    setSelectedDate(
+      shiftReferenceDate(selectedDate, period, direction),
+    )
   }
 
   function handleSubmit(event) {
     event.preventDefault()
+
+    if (!formData.client.trim()) {
+      setFormError('Informe o nome da cliente.')
+      return
+    }
+
+    if (!selectedService) {
+      setFormError('Selecione um serviço disponível no catálogo.')
+      return
+    }
+
+    if (
+      !Number.isFinite(selectedService.price) ||
+      !Number.isFinite(selectedService.duration) ||
+      selectedService.price < 0 ||
+      selectedService.duration <= 0
+    ) {
+      setFormError(
+        'Este serviço possui dados inválidos no catálogo.',
+      )
+      return
+    }
 
     if (formData.date < getTodayKey()) {
       setFormError(
@@ -476,7 +468,7 @@ function Agenda() {
     }
 
     const startMinutes = toMinutes(formData.start)
-    const endMinutes = startMinutes + APPOINTMENT_DURATION
+    const endMinutes = startMinutes + selectedService.duration
 
     if (
       startMinutes < toMinutes(WORKDAY.start) ||
@@ -492,9 +484,11 @@ function Agenda() {
       id: Date.now(),
       date: formData.date,
       start: formData.start,
-      duration: APPOINTMENT_DURATION,
+      duration: selectedService.duration,
       client: formData.client.trim(),
-      service: formData.service.trim(),
+      service: selectedService.name,
+      serviceId: selectedService.id,
+      servicePrice: selectedService.price,
       professionalId: formData.professionalId,
       status: 'pendente',
     }
@@ -506,20 +500,25 @@ function Agenda() {
       return
     }
 
-    setAppointments((current) => [...current, newAppointment])
-
-    // Salva o agendamento sem mudar a data exibida na agenda.
+    addAppointment(newAppointment)
     handleCloseModal()
   }
+
+  /* =======================================================
+     RENDERIZAÇÃO
+  ======================================================= */
 
   return (
     <DashboardLayout>
       <div className="agenda-page">
+
         {/* CABEÇALHO */}
 
         <header className="agenda-heading">
           <div className="agenda-heading-copy">
-            <span className="agenda-eyebrow">SUA PROGRAMAÇÃO</span>
+            <span className="agenda-eyebrow">
+              SUA PROGRAMAÇÃO
+            </span>
 
             <h1>Como está o seu dia?</h1>
 
@@ -539,7 +538,7 @@ function Agenda() {
           </button>
         </header>
 
-        {/* CONTEXTO E SELETOR DE PERÍODO */}
+        {/* PAINEL DE DATA */}
 
         <section className="agenda-date-panel">
           <div className="agenda-date-main">
@@ -550,8 +549,37 @@ function Agenda() {
             <h2>{formatPeriodRange(period, selectedDate)}</h2>
 
             <span className="agenda-work-hours">
+              <span className="agenda-work-indicator" />
               Expediente · {WORKDAY.start} às {WORKDAY.end}
             </span>
+
+            <div className="agenda-date-navigation">
+              <button
+                type="button"
+                onClick={() => handleDateNavigation(-1)}
+                aria-label="Período anterior"
+                title="Período anterior"
+              >
+                ‹
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedDate(getTodayKey())}
+                className="agenda-today-button"
+              >
+                Hoje
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDateNavigation(1)}
+                aria-label="Próximo período"
+                title="Próximo período"
+              >
+                ›
+              </button>
+            </div>
           </div>
 
           <div className="agenda-date-controls">
@@ -597,9 +625,14 @@ function Agenda() {
 
         {/* RESUMO */}
 
-        <section className="agenda-summary" aria-label="Resumo da agenda">
+        <section
+          className="agenda-summary"
+          aria-label="Resumo da agenda"
+        >
           <article className="agenda-stat-card">
-            <span className="agenda-stat-label">Agendamentos</span>
+            <span className="agenda-stat-label">
+              Agendamentos
+            </span>
 
             <strong>
               {String(visibleAppointments.length).padStart(2, '0')}
@@ -617,7 +650,9 @@ function Agenda() {
               Confirmados e concluídos
             </span>
 
-            <strong>{String(confirmedCount).padStart(2, '0')}</strong>
+            <strong>
+              {String(confirmedCount).padStart(2, '0')}
+            </strong>
 
             <span className="agenda-stat-caption">
               {pendingCount > 0
@@ -659,9 +694,13 @@ function Agenda() {
         >
           <header className="agenda-schedule-heading">
             <div>
-              <span className="agenda-section-kicker">ACOMPANHAMENTO</span>
+              <span className="agenda-section-kicker">
+                ACOMPANHAMENTO
+              </span>
 
-              <h2 id="agenda-schedule-title">{periodTitle}</h2>
+              <h2 id="agenda-schedule-title">
+                {periodTitle}
+              </h2>
 
               <p>
                 {period === 'day'
@@ -681,12 +720,16 @@ function Agenda() {
 
           {visibleAppointments.length === 0 ? (
             <div className="agenda-empty">
-              <span className="agenda-empty-symbol" aria-hidden="true">
+              <span
+                className="agenda-empty-symbol"
+                aria-hidden="true"
+              >
                 ✳
               </span>
 
-              <div>
+              <div className="agenda-empty-copy">
                 <h3>Nenhum atendimento neste período</h3>
+
                 <p>
                   Este espaço está livre. Que tal organizar um novo horário?
                 </p>
@@ -700,7 +743,7 @@ function Agenda() {
               </button>
             </div>
           ) : (
-            <div className="agenda-timeline">
+            <div className="agenda-timeline" aria-live="polite">
               {appointmentGroups.map((group) => (
                 <section
                   className="agenda-day-group"
@@ -723,9 +766,15 @@ function Agenda() {
                   <ul className="agenda-appointments">
                     {group.appointments.map((appointment) => {
                       const professional =
-                        PROFESSIONALS[appointment.professionalId]
+                        PROFESSIONALS[appointment.professionalId] || {
+                          name: 'Profissional não identificada',
+                          tone: 'eucalyptus',
+                        }
 
-                      const status = STATUS[appointment.status]
+                      const status = STATUS[appointment.status] || {
+                        label: appointment.status || 'Indefinido',
+                        tone: 'warning',
+                      }
 
                       return (
                         <li
@@ -736,7 +785,9 @@ function Agenda() {
                             <strong>{appointment.start}</strong>
 
                             <span>
-                              {formatDuration(appointment.duration)}
+                              {formatDuration(
+                                Number(appointment.duration) || 60,
+                              )}
                             </span>
                           </div>
 
@@ -779,15 +830,18 @@ function Agenda() {
           <footer className="agenda-schedule-footer">
             <div className="agenda-legend">
               <span>
-                <i className="legend-dot champagne" /> Camila
+                <i className="legend-dot eucalyptus" />
+                Camila
               </span>
 
               <span>
-                <i className="legend-dot bronze" /> Renata
+                <i className="legend-dot sage" />
+                Renata
               </span>
 
               <span>
-                <i className="legend-dot olive" /> Beatriz
+                <i className="legend-dot mist" />
+                Beatriz
               </span>
             </div>
 
@@ -796,10 +850,12 @@ function Agenda() {
             </span>
           </footer>
         </section>
+      </div>
 
-        {/* MODAL DE NOVO AGENDAMENTO */}
+      {/* MODAL */}
 
-        {isModalOpen && (
+      {isModalOpen && createPortal(
+        (
           <div
             className="agenda-modal-overlay"
             onMouseDown={(event) => {
@@ -809,18 +865,24 @@ function Agenda() {
             }}
           >
             <section
+              ref={modalRef}
               className="agenda-modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="agenda-modal-title"
+              aria-describedby="agenda-modal-description"
             >
               <header className="agenda-modal-heading">
                 <div>
-                  <span className="agenda-section-kicker">NOVO HORÁRIO</span>
+                  <span className="agenda-section-kicker">
+                    NOVO HORÁRIO
+                  </span>
 
-                  <h2 id="agenda-modal-title">Novo agendamento</h2>
+                  <h2 id="agenda-modal-title">
+                    Novo agendamento
+                  </h2>
 
-                  <p>
+                  <p id="agenda-modal-description">
                     Adicione um atendimento à programação do seu estúdio.
                   </p>
                 </div>
@@ -829,13 +891,16 @@ function Agenda() {
                   type="button"
                   className="agenda-modal-close"
                   onClick={handleCloseModal}
-                  aria-label="Fechar"
+                  aria-label="Fechar janela"
                 >
                   ×
                 </button>
               </header>
 
-              <form className="agenda-form" onSubmit={handleSubmit}>
+              <form
+                className="agenda-form"
+                onSubmit={handleSubmit}
+              >
                 <label>
                   Nome da cliente
 
@@ -854,14 +919,26 @@ function Agenda() {
                 <label>
                   Serviço
 
-                  <input
-                    type="text"
-                    name="service"
-                    placeholder="Ex.: Manicure"
-                    value={formData.service}
+                  <select
+                    name="serviceId"
+                    value={formData.serviceId}
                     onChange={handleInputChange}
                     required
-                  />
+                  >
+                    <option value="" disabled>
+                      Selecione um serviço
+                    </option>
+
+                    {activeServices.map((service) => (
+                      <option
+                        key={service.id}
+                        value={service.id}
+                      >
+                        {service.name} — {formatCurrency(service.price)} (
+                        {formatDuration(service.duration)})
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
                 <label>
@@ -913,6 +990,24 @@ function Agenda() {
                   </label>
                 </div>
 
+                {selectedService && (
+                  <p className="agenda-service-summary">
+                    <span>
+                      Duração
+                      <strong>
+                        {formatDuration(selectedService.duration)}
+                      </strong>
+                    </span>
+
+                    <span>
+                      Valor
+                      <strong>
+                        {formatCurrency(selectedService.price)}
+                      </strong>
+                    </span>
+                  </p>
+                )}
+
                 {formError && (
                   <p className="agenda-form-error" role="alert">
                     {formError}
@@ -931,6 +1026,7 @@ function Agenda() {
                   <button
                     type="submit"
                     className="agenda-save-button"
+                    disabled={activeServices.length === 0}
                   >
                     Salvar agendamento
                   </button>
@@ -938,8 +1034,9 @@ function Agenda() {
               </form>
             </section>
           </div>
-        )}
-      </div>
+        ),
+        document.body,
+      )}
     </DashboardLayout>
   )
 }
